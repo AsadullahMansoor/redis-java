@@ -1,5 +1,7 @@
 # redis-java
 
+![redis-java preview](preview.svg)
+
 A minimal, zero-dependency Redis-compatible TCP server written in Java 21 using virtual threads and RESP2 framing.
 
 ## Supported Commands
