@@ -32,6 +32,30 @@ public final class RedisServerTest {
         }
     }
 
+    private static void testPingAndEchoArity() {
+        RedisServer server = new RedisServer(0);
+        assertEquals(
+            "+PONG\r\n",
+            new String(server.execute(List.of("PING")), StandardCharsets.UTF_8),
+            "PING without a message should return PONG"
+        );
+        assertEquals(
+            "$2\r\nhi\r\n",
+            new String(server.execute(List.of("PING", "hi")), StandardCharsets.UTF_8),
+            "PING with one message should echo it"
+        );
+        assertEquals(
+            "-ERR wrong number of arguments for 'ping' command\r\n",
+            new String(server.execute(List.of("PING", "one", "two")), StandardCharsets.UTF_8),
+            "PING with extra arguments should fail"
+        );
+        assertEquals(
+            "-ERR wrong number of arguments for 'echo' command\r\n",
+            new String(server.execute(List.of("ECHO", "one", "two")), StandardCharsets.UTF_8),
+            "ECHO with extra arguments should fail"
+        );
+    }
+
     private static void testTcpServer() throws Exception {
         RedisServer server = new RedisServer(0);
         Thread t = new Thread(() -> {
@@ -60,7 +84,8 @@ public final class RedisServerTest {
     public static void main(String[] args) throws Exception {
         testRespParser();
         testStoreTtl();
+        testPingAndEchoArity();
         testTcpServer();
-        System.out.println("All 3 redis-java tests passed.");
+        System.out.println("All 4 redis-java tests passed.");
     }
 }
