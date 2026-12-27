@@ -109,9 +109,17 @@ public final class RedisServer {
             if ("PX".equals(opt)) {
                 ttlMillis = val;
             } else if ("EX".equals(opt)) {
-                ttlMillis = val * 1000L;
+                try {
+                    ttlMillis = Math.multiplyExact(val, 1000L);
+                } catch (ArithmeticException e) {
+                    return RespParser.error("invalid expire time in 'set' command");
+                }
             } else {
                 return RespParser.error("syntax error");
+            }
+            if (ttlMillis <= 0 ||
+                ttlMillis > Long.MAX_VALUE - System.currentTimeMillis()) {
+                return RespParser.error("invalid expire time in 'set' command");
             }
         } else if (args.size() != 3) {
             return RespParser.error("syntax error");

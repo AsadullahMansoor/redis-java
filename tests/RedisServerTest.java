@@ -32,6 +32,30 @@ public final class RedisServerTest {
         }
     }
 
+    private static void testSetExpiryValidation() {
+        RedisServer server = new RedisServer(0);
+        for (List<String> command : List.of(
+            List.of("SET", "zero-px", "value", "PX", "0"),
+            List.of("SET", "negative-ex", "value", "EX", "-1"),
+            List.of("SET", "overflow-ex", "value", "EX", "9223372036854776"),
+            List.of("SET", "overflow-px", "value", "PX", "9223372036854775807")
+        )) {
+            assertEquals(
+                "-ERR invalid expire time in 'set' command\r\n",
+                new String(server.execute(command), StandardCharsets.UTF_8),
+                "Invalid SET expiry must be rejected"
+            );
+        }
+        assertEquals(
+            "+OK\r\n",
+            new String(
+                server.execute(List.of("SET", "valid", "value", "PX", "1000")),
+                StandardCharsets.UTF_8
+            ),
+            "Positive SET expiry should be accepted"
+        );
+    }
+
     private static void testTcpServer() throws Exception {
         RedisServer server = new RedisServer(0);
         Thread t = new Thread(() -> {
@@ -60,7 +84,8 @@ public final class RedisServerTest {
     public static void main(String[] args) throws Exception {
         testRespParser();
         testStoreTtl();
+        testSetExpiryValidation();
         testTcpServer();
-        System.out.println("All 3 redis-java tests passed.");
+        System.out.println("All 4 redis-java tests passed.");
     }
 }
