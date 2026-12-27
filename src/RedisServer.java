@@ -68,10 +68,12 @@ public final class RedisServer {
     byte[] execute(List<String> args) {
         String cmd = args.get(0).toUpperCase(Locale.ROOT);
         return switch (cmd) {
-            case "PING" -> args.size() > 1
-                ? RespParser.bulkString(args.get(1))
-                : RespParser.simpleString("PONG");
-            case "ECHO" -> args.size() >= 2
+            case "PING" -> args.size() == 1
+                ? RespParser.simpleString("PONG")
+                : args.size() == 2
+                    ? RespParser.bulkString(args.get(1))
+                    : RespParser.error("wrong number of arguments for 'ping' command");
+            case "ECHO" -> args.size() == 2
                 ? RespParser.bulkString(args.get(1))
                 : RespParser.error("wrong number of arguments for 'echo' command");
             case "SET" -> handleSet(args);
